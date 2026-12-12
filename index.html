@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="dark light">
-<meta name="version" content="1.2">
+<meta name="version" content="1.2.1">
 <meta name="description" content="잎에서 만들어진 포도당이 녹말로 저장되었다가 설탕으로 바뀌어 체관으로 이동하고, 각 기관에서 호흡·생장·저장에 쓰이는 과정을 모형으로 살펴보고 설명하는 가상실험실">
 <meta property="og:title" content="송쌤과학 가상실험실 | 광합성 산물의 저장과 이용">
 <meta property="og:description" content="양분의 여행 — 밤이 되면 잎의 녹말이 설탕으로 풀려 떠나요">
@@ -648,10 +648,10 @@ figure.mini{margin:0;position:sticky;top:8px;border:1px solid var(--line-1);bord
 .bd-host svg{display:block;width:100%;height:100%}
 .bd .bd-t{font-family:var(--font-ui)}
 .bd-hits{position:absolute;inset:0;overflow:hidden;touch-action:pan-y}
-/* v1.2 쟁반에서 끄는 동안 붙일 수 있는 곳(판의 그림 부분, 밑 설명 띠 빼고) — 판이 늘 밝은 그림이라 강조색 대신 남색 */
+/* v1.2 쟁반에서 끄는 동안 붙일 수 있는 곳(판의 그림 부분, 밑 설명 띠 빼고) — v1.2.1: 점선 테두리 대신 안쪽 초록 빛(선택 테두리와 같은 초록) */
 .bd-drop{position:absolute;left:0;top:0;width:100%;height:calc(100% * 600 / 660);pointer-events:none;border-radius:8px 8px 0 0}
-#bdDrop.drag-target{outline:3px dashed #1E2A44;outline-offset:-5px}
-#bdDrop.drag-target.drag-over{outline-style:solid;background-color:rgba(30,42,68,.10)}
+#bdDrop.drag-target{outline:none;box-shadow:inset 0 0 0 2px rgba(47,107,42,.45)}
+#bdDrop.drag-target.drag-over{outline:none;background-color:rgba(47,107,42,.06);box-shadow:inset 0 0 0 3px #2F6B2A,inset 0 0 28px rgba(47,107,42,.32)}
 .stk-hit{position:absolute;left:0;top:0;transform:translate(-50%,-50%);background:transparent;border:0;padding:0;margin:0;border-radius:8px;touch-action:none;cursor:grab;-webkit-tap-highlight-color:transparent}
 .stk-hit:active{cursor:grabbing}
 .stk-hit:focus-visible{outline:2.5px solid var(--focus);outline-offset:2px}
@@ -668,7 +668,14 @@ figure.mini{margin:0;position:sticky;top:8px;border:1px solid var(--line-1);bord
 .tray-b.tp-b svg{height:56px}
 .tray-b:focus-visible,.tray-b.drag-src:focus-visible{outline:2.5px solid var(--focus);outline-offset:1px}
 @media (hover:hover) and (pointer:fine){.tray-b:hover{background:var(--surface-2);border-color:var(--accent)}}
-.tray-ghost{position:fixed;left:0;top:0;z-index:1100;pointer-events:none;transform:translate(-50%,-50%);opacity:.75}
+.tray-ghost{position:fixed;left:0;top:0;z-index:1100;pointer-events:none;transform:translate(-50%,-50%);scale:1.07;filter:drop-shadow(0 8px 9px rgba(10,16,24,.4));transition:opacity .12s,scale .12s}
+.tray-ghost.out{opacity:.5;scale:1}   /* v1.2.1 판 밖: 흐리게(놓으면 돌아감) */
+.tray-b.dragging{opacity:.45}   /* 들려 나간 쟁반 칸 */
+/* v1.2.1 판 위 스티커를 끄는 동안 「들어 올림」 — 선택 테두리·포커스 테두리 대신 살짝 크게 + 그림자 */
+.bd .bd-s{transform-box:fill-box;transform-origin:center;transition:scale .12s ease-out,filter .12s ease-out}
+.bd .bd-lift .bd-s{scale:1.07;filter:drop-shadow(0 6px 7px rgba(20,28,40,.38))}
+.stk-hit.ptr:focus-visible{outline:none}
+@media (prefers-reduced-motion:reduce){.bd .bd-s,.tray-ghost{transition:none}}
 .cap-row{display:grid;grid-template-columns:1fr auto;gap:4px 8px;align-items:center}
 .cap-row label{grid-column:1/-1;font:700 13px/1.3 var(--font-ui);color:var(--text-2)}
 .cap-row input{min-height:44px;min-width:0;padding:0 10px;border:1px solid var(--line-2);border-radius:var(--r-1);background:var(--surface-0);color:var(--text-1);font:500 14.5px var(--font-ui)}
@@ -1784,7 +1791,7 @@ const Report = (() => {
   return { init, open, reportHtml, worksheetHtml, print: printDoc };
 })();
 
-/* ═══════ 송쌤과학 중2 가상실험실 공용 끌기 drag.js v1.0 (2026-12-12, 공통 껍데기 v3.2) — 전역 Drag ═══════
+/* ═══════ 송쌤과학 중2 가상실험실 공용 끌기 drag.js v1.1 (2026-12-12, 공통 껍데기 v3.2 · v1.0에서 키 잠금·onStart 취소·고유 역할 고침) — 전역 Drag ═══════
    지침 v10.15 §3.1.8(드래그 대체)·§3.1.9(직접 조작)·§17.2 「직접 조작 세부」의 규칙을 한 곳에 모은다.
    lab.json "common_js"에 "drag.js"를 넣는다(SS 다음에 실린다). 쓰는 법·API 표는 중2/_공통/README.md 「drag.js」.
    - 포인터: 첫 손가락·왼쪽 단추만, pointerdown에서 setPointerCapture, up·cancel·lostpointercapture에서 정리
@@ -1830,8 +1837,10 @@ svg .drag-target.drag-over{stroke-dasharray:none;stroke-width:3}
     const list = o.mode === 'list', TH = o.threshold ?? 5, HOLD = o.hold ?? 250, PAD = o.snapPad ?? 8, BACK = o.backMs ?? 200;
     const label = o.label || el.getAttribute('aria-label') || '물체';
     el.classList.add('drag-src'); if (list) el.classList.add('drag-list');
-    if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '0');
-    if (!el.hasAttribute('role')) el.setAttribute('role', 'button');
+    // v1.1: 고유 역할이 있는 요소(input·button·select·textarea·a[href]·summary·편집 칸)는 role·tabindex를 건드리지 않는다(range가 button으로 읽히던 문제)
+    const native = /^(INPUT|BUTTON|SELECT|TEXTAREA|SUMMARY)$/i.test(el.tagName) || (/^A$/i.test(el.tagName) && el.hasAttribute('href')) || el.isContentEditable;
+    if (!native && !el.hasAttribute('tabindex')) el.setAttribute('tabindex', '0');
+    if (!native && !el.hasAttribute('role')) el.setAttribute('role', 'button');
     if (!el.hasAttribute('aria-label')) el.setAttribute('aria-label', label);
     let p = null, kp = null, backT = 0;
     const svgRoot = () => o.svg || (isSvg(el) ? (el.ownerSVGElement || el) : null);
@@ -1883,7 +1892,7 @@ svg .drag-target.drag-over{stroke-dasharray:none;stroke-width:3}
       p.pre = o.history ? o.history.get() : undefined;
       if (coachOff) coachOff();
       mark(null);
-      o.onStart && o.onStart(info(p.lx, p.ly, p.kind, null));
+      if (o.onStart && o.onStart(info(p.lx, p.ly, p.kind, null)) === false) { clearFollow(); cleanup(); return; }   // v1.1: onStart가 false면 끌기 시작 안 함(캡처·강조 정리, 제자리)
       update(p.lx, p.ly);
     }
     function update(cx, cy) {
@@ -1936,6 +1945,8 @@ svg .drag-target.drag-over{stroke-dasharray:none;stroke-width:3}
     function endKey() { kp = null; unmark(); }
     function key(e) {
       if (e.target !== el || e.altKey || e.ctrlKey || e.metaKey) return;
+      if (e.defaultPrevented) return;                                    // v1.1: 실험 쪽 키 처리가 먼저 받은 키는 건너뜀
+      if (o.disabled && o.disabled()) { if (kp) { endKey(); say(`${label}을(를) 제자리에 두었어요`); } return; }   // v1.1: 잠겨 있으면 키도 안 받음
       const k = e.key, ts = targets();
       const stop = () => { e.preventDefault(); e.stopPropagation(); };
       if (kp) {
@@ -2953,19 +2964,20 @@ const Scenes = (() => {
         let r = els.get(it.id);
         const key = `${it.kind}|${it.len}`;
         if (!r) { r = { g: el('g', { 'data-id': it.id }, stkL), key: '' }; els.set(it.id, r); }
-        if (r.key !== key) { r.key = key; r.g.innerHTML = sticker(it.kind, it.len); }
+        if (r.key !== key) { r.key = key; r.g.innerHTML = `<g class="bd-s">${sticker(it.kind, it.len)}</g>`; }   // bd-s: 끄는 동안 들어 올림(app.css .bd-lift)
         r.g.setAttribute('transform', itemTf(it));
         stkL.appendChild(r.g);   // 놓인 순서대로(맨 뒤 = 먼저)
       });
     }
     function moveItem(it) { const r = els.get(it.id); if (r) r.g.setAttribute('transform', itemTf(it)); }
+    function lift(id, on) { const r = els.get(id); if (r) r.g.classList.toggle('bd-lift', !!on); }   // 끄는 동안 살짝 크게 + 그림자(속성 class만 — 다시 그리지 않음)
+    /* 고른 스티커 테두리(v1.2.1): 흰 띠 + 점선 + 모서리 점(크기 손잡이처럼 보였음) → 초록 실선 하나에 얇은 밝은 가장자리. 끄는 동안에는 그리지 않는다 */
     function drawSel(it) {
       selL.innerHTML = '';
       if (!it) return;
-      const { w, h } = M.itemSize(it), x = it.x - w / 2 - 7, y = it.y - h / 2 - 7;
-      el('rect', { x: r2(x), y: r2(y), width: r2(w + 14), height: r2(h + 14), rx: 10, fill: 'none', stroke: '#FFFFFF', 'stroke-width': 5 }, selL);
-      el('rect', { x: r2(x), y: r2(y), width: r2(w + 14), height: r2(h + 14), rx: 10, fill: 'none', stroke: '#2F6B2A', 'stroke-width': 2.5, 'stroke-dasharray': '8 5' }, selL);
-      [[x, y], [x + w + 14, y], [x, y + h + 14], [x + w + 14, y + h + 14]].forEach(([cx, cy]) => el('circle', { cx: r2(cx), cy: r2(cy), r: 5, fill: '#2F6B2A', stroke: '#FFFFFF', 'stroke-width': 2 }, selL));
+      const { w, h } = M.itemSize(it), x = it.x - w / 2 - 6, y = it.y - h / 2 - 6;
+      el('rect', { x: r2(x), y: r2(y), width: r2(w + 12), height: r2(h + 12), rx: 10, fill: 'none', stroke: '#FFFFFF', 'stroke-opacity': 0.7, 'stroke-width': 4.5 }, selL);
+      el('rect', { x: r2(x), y: r2(y), width: r2(w + 12), height: r2(h + 12), rx: 10, fill: 'none', stroke: '#2F6B2A', 'stroke-width': 2.5 }, selL);
     }
     /* 설명 띠: 상황 이름 + 한 줄 설명(길면 두 줄 18u) — 잰 길이를 textLength로 */
     function measure(t, fs, s) { let n = 0; try { n = t.getComputedTextLength(); } catch (e) { } return n > 1 ? n : s.length * fs * 0.92; }
@@ -3001,7 +3013,7 @@ const Scenes = (() => {
     return {
       svg,
       set(o) { drawBg(o.bg); setItems(o.items || []); drawBand(o.bg, o.caption); drawSel((o.items || []).find(i => i.id === o.sel) || null); },
-      moveItem, drawSel, drawBand,
+      moveItem, drawSel, drawBand, lift,
       destroy() { if (own) svg.remove(); else svg.innerHTML = ''; },
     };
   }
@@ -3504,7 +3516,7 @@ const WORKSHEET_KEY = [
    v1.2 직접 조작(지침 v10.15 §3.1.9): 다이얼의 해·달 손잡이 끌기(네이티브 range, setTick) · 기관 누르기(selectOrgan) ·
    세로 구도의 잎·줄기 누르기 = 확대 그림(setLens, 「잎 세포·줄기 속」 단추와 같음) · 02 쟁반 스티커 끌기(drag.js mode:'list', addSticker) ·
    판 위 스티커 끌기(직접 짠 끌기 그대로 + lostpointercapture·다시 그리기를 손 뗀 뒤로). */
-const APP_VERSION = '1.2';
+const APP_VERSION = '1.2.1';
 const APP_DATE = '2026-12-12';
 const { $, $$, store, esc } = SS;
 const M = Model;
@@ -3887,7 +3899,7 @@ function syncHits(order) {
     else if (order && b !== bdHits.lastElementChild) bdHits.appendChild(b);
     posHit(b, it);
   });
-  if (order) { const f = document.activeElement; items.forEach(it => bdHits.appendChild(hitEls.get(it.id))); if (f && hitEls.get(f.dataset && f.dataset.id) === f && document.activeElement !== f) f.focus({ preventScroll: true }); }
+  if (order) { const f = document.activeElement, ptr = !!(f && f.classList && f.classList.contains('ptr')); items.forEach(it => bdHits.appendChild(hitEls.get(it.id))); if (f && hitEls.get(f.dataset && f.dataset.id) === f && document.activeElement !== f) { f.focus({ preventScroll: true }); if (ptr) f.classList.add('ptr'); } }   // 순서 바꿀 때 포커스가 잠깐 빠짐 — 누르기로 온 포커스면 테두리 없이 그대로
 }
 function clearHits() { hitEls.forEach(b => b.remove()); hitEls.clear(); }
 function renderBoard() {
@@ -3967,23 +3979,26 @@ function makeHit(id) {
     const it = itemById(id); if (!it) return;
     e.preventDefault();
     try { b.setPointerCapture(e.pointerId); } catch (er) { }
+    b.classList.add('ptr');   // 누르기로 온 포커스는 테두리 없이(키보드를 쓰면 다시 보임)
     b.focus({ preventScroll: true });
     select(id);
+    board.drawSel(null);   // v1.2.1: 누르는 동안 선택 테두리를 숨기고, 떼면(누르기) 또는 내려놓으면(끌기) 보인다
     drag = { id, pid: e.pointerId, sx: e.clientX, sy: e.clientY, ox: it.x, oy: it.y, k: boardK(), moved: false, before: JSON.stringify(cur().items) };
   });
   b.addEventListener('pointermove', e => {
     if (!drag || drag.pid !== e.pointerId || drag.id !== id) return;
     const dx = e.clientX - drag.sx, dy = e.clientY - drag.sy;
     if (!drag.moved && Math.hypot(dx, dy) < 4) return;
-    drag.moved = true;
+    if (!drag.moved) { drag.moved = true; board.lift(id, true); }   // 들어 올림: 살짝 크게 + 그림자
     const it = itemById(id); if (!it) return;
     Object.assign(it, M.clampToBoard(Object.assign({}, it, { x: drag.ox + dx / drag.k, y: drag.oy + dy / drag.k })));
-    board.moveItem(it); board.drawSel(it); posHit(b, it);
+    board.moveItem(it); posHit(b, it);
   });
   const end = e => {
     if (!drag || drag.pid !== e.pointerId || drag.id !== id) return;
     const d = drag; drag = null;
-    if (!d.moved) return;
+    if (!d.moved) { board.drawSel(itemById(id)); return; }   // 누르기 = 고르기
+    board.lift(id, false);   // 내려놓음(0.12초)
     const it = itemById(id); if (!it) return;
     undo[B.bg].push(d.before); if (undo[B.bg].length > M.UNDO_MAX) undo[B.bg].shift();   // 끌기 한 번 = 되돌리기 한 단계
     cur().items = cur().items.filter(x => x !== it).concat(it);   // 맨 앞으로
@@ -3991,7 +4006,8 @@ function makeHit(id) {
   };
   b.addEventListener('pointerup', end); b.addEventListener('pointercancel', end); b.addEventListener('lostpointercapture', end);
   b.addEventListener('focus', () => select(id));
-  b.addEventListener('keydown', e => hitKey(e, id));
+  b.addEventListener('blur', () => b.classList.remove('ptr'));
+  b.addEventListener('keydown', e => { b.classList.remove('ptr'); hitKey(e, id); });
   return b;
 }
 function hitKey(e, id) {
@@ -4036,9 +4052,9 @@ function buildTray() {
         const S = M.STICKERS[k], kk = boardK(), g = document.createElement('div');
         g.className = 'tray-ghost'; g.style.width = `${S.w * kk}px`; g.style.height = `${S.h * kk}px`;
         g.innerHTML = `<svg viewBox="${-S.w / 2} ${-S.h / 2} ${S.w} ${S.h}" width="100%" height="100%" aria-hidden="true">${Scenes.sticker(k, 1)}</svg>`;
-        pos(g, i.cx, i.cy); document.body.appendChild(g); ghost = g; why = '';
+        g.classList.add('out'); pos(g, i.cx, i.cy); document.body.appendChild(g); ghost = g; why = '';
       },
-      onMove: i => { if (ghost) pos(ghost, i.cx, i.cy); },
+      onMove: i => { if (ghost) { pos(ghost, i.cx, i.cy); ghost.classList.toggle('out', !i.over); } },   // 판 위면 들어 올린 모습, 밖이면 흐리게
       onDrop: i => {
         const r = bdWrap.getBoundingClientRect(), kk = r.width / M.BOARD.W, x = (i.cx - r.left) / kk, y = (i.cy - r.top) / kk;
         if (!(x >= 0 && x <= M.BOARD.W && y >= 0 && y <= M.BOARD.PH)) return false;
