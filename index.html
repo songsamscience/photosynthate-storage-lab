@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="dark light">
-<meta name="version" content="1.3">
+<meta name="version" content="1.4">
 <meta name="description" content="잎에서 만들어진 포도당이 녹말로 저장되었다가 설탕으로 바뀌어 체관으로 이동하고, 각 기관에서 호흡·생장·저장에 쓰이는 과정을 모형으로 살펴보고 설명하는 가상실험실">
 <meta property="og:title" content="송쌤과학 가상실험실 | 광합성 산물의 저장과 이용">
 <meta property="og:description" content="양분의 여행 — 밤이 되면 잎의 녹말이 설탕으로 풀려 떠나요">
@@ -367,6 +367,8 @@ figure.mini{margin:0;position:sticky;top:8px;border:1px solid var(--line-1);bord
 .hintp,.modelp,.revp{margin-top:8px;padding:10px 12px;border-radius:var(--r-2);font:400 15px/1.65 var(--font-ui)}
 .hintp{background:var(--warn-soft)}
 .hintp p,.modelp p{margin:0}
+.hintp .hint-more{margin-top:8px}
+.hintp .hint2{margin-top:8px;padding-top:8px;border-top:1px solid var(--line-1);outline:none}
 .hintp small{display:block;margin-top:4px;color:var(--text-2);font-size:12px}
 .modelp{background:var(--ok-soft)}
 .modelp h4,.revp h4{margin:0 0 4px;font:800 13px/1.3 var(--font-ui)}
@@ -535,6 +537,8 @@ figure.mini{margin:0;position:sticky;top:8px;border:1px solid var(--line-1);bord
 .pj .pj-cell{fill:#EEF5DF;stroke:#6E9A4E;stroke-width:1.5}
 .pj .pj-band{fill:#9CC983;stroke:#4F7F3A;stroke-width:1.2}
 .pj .pj-chloro{fill:#4C9A3C;stroke:#2F6B2A;stroke-width:.8}
+.pj .pj-chloro-big{fill:#CDE7B6;stroke:#4C9A3C;stroke-width:1.6}
+.pj .pj-chloro-th{stroke:#4C9A3C;stroke-width:1.1;opacity:.22;fill:none;stroke-linecap:round}
 .pj .pj-chloro-l{stroke:#2F6B2A;stroke-width:.8;fill:none}
 .pj .pj-xtube{fill:#DCEAF2;stroke:#5B7F96;stroke-width:1.6}
 .pj .pj-ptube{fill:#CFE5BF;stroke:#4F7F3A;stroke-width:1.8}
@@ -730,6 +734,7 @@ body.bd-present .pres-bar{display:flex;gap:8px;position:fixed;top:10px;right:10p
 /* ═══ 간이 실험 · 원리 카드 ═══ */
 .mini-svg{display:block;width:100%;height:100%;font-family:var(--font-ui)}
 .cp .cp-t,.on .on-day{font-family:var(--font-ui)}
+.on .on-day{fill:var(--text-1)}
 .mini-ctl .rng.mini-tick output{min-width:92px}
 .th-fig{display:block;width:100%;height:auto;max-width:420px;font-family:var(--font-ui)}
 .th-fig .th-t{font:700 12px var(--font-ui);fill:var(--text-1)}
@@ -1164,6 +1169,7 @@ const SS = (() => {
     store.set('screen', id);
     if (CFG.onScreen) CFG.onScreen(id, prev);
     fitTop();   // 고른 탭은 굵은 글자라 폭이 바뀜
+    if (prev !== id) { const mn = document.querySelector('main.app'); if (mn) mn.scrollTop = 0; }   // 휴대폰: 앞 탭에서 굴린 자리가 남지 않게
     if (CFG.onResize) requestAnimationFrame(CFG.onResize);
   }
   function tabBadge(id, text) {
@@ -1492,8 +1498,9 @@ const SS = (() => {
 })();
 
 /* ═══════ 이 실험실 ═══════ */
-/* ═══════ 송쌤과학 중2 가상실험실 공통 부품 v3.0 — 탐구 질문 (전역 Quest, §9) ═══════
+/* ═══════ 송쌤과학 중2 가상실험실 공통 부품 v3.1 — 탐구 질문 (전역 Quest, §9) ═══════
    shell_v3.js(SS) 다음에 넣는다. SS.init을 부른 뒤에 Quest.create를 부른다(store가 실험실 id를 알아야 한다).
+   v3.1: 힌트 글에 「<br><b>그래도 어렵다면</b>」이 있으면 그 뒤는 ‘한 단계 더 보기’를 눌러야 보인다(한 번에 다 보이면 단계로 좁혀지지 않음).
    정책: 힌트는 잠그지 않음 · min자 이상 쓰면 모범 답안 단추 활성 · 확인창 · 열면 처음 답안 readonly 잠금 + 다시 쓰기 칸.
    const quest = Quest.create({ mount, key:'q', min:20, lead, questions:[{id,title,q,hint,model}], minis:{[id]:{title,how,ar,make,controls,act,sync}}, onProgress, onReport });
    반환: { render(), step(dt), progress(), items(), data(), wipe(), figSvg(qid), questions, open(qid) } */
@@ -1513,6 +1520,11 @@ const Quest = (() => {
     const progress = () => Q.filter(q => len(answers[q.id]) >= MIN).length;
 
     /* ── 그리기 ── */
+    function hintHtml(q) {
+      const m = String(q.hint).split(/\s*<br>\s*(?=<b>그래도 어렵다면<\/b>)/);
+      if (m.length < 2) return `<p>${q.hint}</p>`;
+      return `<p>${m[0]}</p><button type="button" class="btn small hint-more" data-hint2="${q.id}" aria-controls="${P}hint2-${q.id}">한 단계 더 보기</button><p class="hint2" id="${P}hint2-${q.id}" tabindex="-1" hidden>${m.slice(1).join('<br>')}</p>`;
+    }
     function cardHtml(q, i) {
       const M = minis[q.id], id = q.id;
       return `<details class="qcard" id="${P}card-${id}" data-q="${id}" ${i === 0 ? 'open' : ''}>
@@ -1526,7 +1538,7 @@ const Quest = (() => {
           <textarea id="${P}ans-${id}" data-ans="${id}" rows="5" placeholder="관찰한 내용을 바탕으로 내 문장으로 설명해 보세요. (두세 문장이면 충분합니다)"></textarea>
           <div class="arow"><span class="cnt num" id="${P}cnt-${id}">0자</span><span class="lockline" id="${P}lk-${id}" hidden>🔒 처음 답안은 그대로 남겨 두었어요. 아래 다시 쓰기 칸에 새로 정리해 보세요.</span></div>
           <div class="abtns"><button class="btn small" data-hint="${id}" aria-expanded="false" aria-controls="${P}hint-${id}">💡 힌트 보기</button><button class="btn small" data-model="${id}" aria-controls="${P}model-${id}">📖 모범 답안 보기</button></div>
-          <div class="hintp" id="${P}hint-${id}" hidden><p>${q.hint}</p><small>힌트는 답안을 잠그지 않아요.</small></div>
+          <div class="hintp" id="${P}hint-${id}" hidden>${hintHtml(q)}<small>힌트는 답안을 잠그지 않아요.</small></div>
           <div class="modelp" id="${P}model-${id}" hidden><h4>모범 답안 · 이렇게 쓰면 좋아요</h4><p>${q.model}</p></div>
           <div class="revp" id="${P}revp-${id}" hidden><h4>✏️ 모범 답안을 보고 다시 쓰기</h4><p class="revnote">처음 쓴 답안은 그대로 남습니다. 모범 답안과 견주어 빠뜨린 내용을 채워 내 문장으로 다시 정리해 보세요.</p>
             <textarea id="${P}rv-${id}" data-rv="${id}" rows="4" placeholder="모범 답안에서 새로 알게 된 내용을 넣어 다시 써 보세요." aria-label="${i + 1}번 다시 쓴 답안"></textarea><span class="cnt num" id="${P}rcnt-${id}">0자</span></div>
@@ -1650,6 +1662,7 @@ const Quest = (() => {
         if (!p.hidden && !hints[d.hint]) { hints[d.hint] = true; store.set(SK.hints, hints); syncCard(d.hint); }
         return;
       }
+      if (d.hint2) { const p = $m(`#${P}hint2-${d.hint2}`); p.hidden = false; t.hidden = true; p.focus({ preventScroll: true }); return; }
       if (d.model) { askModel(d.model); return; }
       if (t.hasAttribute('data-mini-reset')) { const f = t.closest('.mini'); if (f) miniReset(f.dataset.q); return; }
       if (d.mini && t.tagName === 'BUTTON') { const f = t.closest('.mini'); if (f) miniAct(f.dataset.q, d.mini, d.v != null ? d.v : null, t); return; }
@@ -2446,8 +2459,9 @@ const Scenes = (() => {
   /* 잎 세포 확대(넓은 구도 좌표 — 원 (520,128) r100) */
   const LENS = {
     c: [520, 128], r: 100, cell: [462, 64, 130, 128], band: [436, 80, 16, 96],
-    chloro: [[490, 76, 0], [540, 76, 0], [580, 104, 90], [580, 140, 90], [484, 182, 0]],
-    glu: [[490, 92], [540, 92], [562, 106]], slots: [[498, 132], [526, 132], [498, 158], [526, 158]],
+    chloro: [[490, 72, 0], [540, 72, 0], [582, 104, 90], [582, 140, 90], [492, 183, 0]],
+    big: [484, 80, 88, 94],   // 크게 그린 엽록체 하나 — 포도당이 생기는 자리와 녹말이 쌓이는 자리가 모두 이 안에 있다(5-1 현미경 화면과 같은 내용)
+    glu: [[498, 94], [534, 94], [560, 104]], slots: [[498, 132], [526, 132], [498, 158], [526, 158]],
     resp: [572, 177], spark: i => [556 - i * 10, 183],
     cellSugar: { 2: [[474, 124], [474, 142]], 1: [[474, 133]] }, bandSugar: { 2: [[444, 114], [444, 138]], 1: [[444, 126]] }, bandOut: [444, 186],
   };
@@ -2713,6 +2727,7 @@ const Scenes = (() => {
       const [cx, cy, cw, ch] = LENS.cell;
       el('rect', { x: cx, y: cy, width: cw, height: ch, rx: 16, class: 'pj-cell' }, c);
       LENS.chloro.forEach(([x, y, a]) => { el('ellipse', { cx: x, cy: y, rx: 10, ry: 4.5, transform: a ? `rotate(${a} ${x} ${y})` : null, class: 'pj-chloro' }, c); PATH(c, a ? `M${x} ${y - 6}V${y + 6}` : `M${x - 6} ${y}H${x + 6}`, 'pj-chloro-l'); });
+      { const [gx, gy, gw, gh] = LENS.big; el('rect', { x: gx, y: gy, width: gw, height: gh, rx: 30, class: 'pj-chloro-big' }, c); for (let i = 1; i < 6; i++) { const y = gy + gh * i / 6, d = i === 1 || i === 5 ? 15 : 6; PATH(c, `M${gx + d} ${r2(y)}H${gx + gw - d}`, 'pj-chloro-th'); } }
       const [rx, ry] = LENS.resp;
       el('circle', { cx: rx, cy: ry, r: 7, class: 'pj-resp-r' }, c);
       E.leafTok = el('g', { class: 'pj-toks' }, c);
@@ -3235,9 +3250,9 @@ const Scenes = (() => {
   function theory(n) {
     if (n === 1) {
       return `<svg class="th-fig" viewBox="0 0 360 128" role="img" aria-label="포도당이 녹말로, 녹말이 설탕으로 바뀌는 순서">
-        <ellipse cx="44" cy="40" rx="14" ry="6" fill="#4C9A3C" stroke="#2E6B24"/>${use('glucose', 62, 54, 2)}${tx(60, 88, '포도당', 'th-t mid b')}${tx(60, 104, '엽록체 옆', 'th-s mid')}
+        <ellipse cx="44" cy="40" rx="14" ry="6" fill="#4C9A3C" stroke="#2E6B24"/>${use('glucose', 62, 54, 2)}${tx(60, 88, '포도당', 'th-t mid b')}${tx(60, 104, '엽록체에서 만들어짐', 'th-s mid')}
         <path d="M92 54H122M116 48L123 54L116 60" class="th-ar"/>
-        <circle cx="180" cy="18" r="8" fill="#F2C14E" stroke="#B98A1E"/>${use('starch', 180, 54, 1.6)}${tx(180, 88, '녹말', 'th-t mid b')}${tx(180, 104, '물에 잘 녹지 않음', 'th-s mid')}${tx(180, 118, '(잎 세포에 잠시 저장)', 'th-s mid mute')}
+        <circle cx="180" cy="18" r="8" fill="#F2C14E" stroke="#B98A1E"/>${use('starch', 180, 54, 1.6)}${tx(180, 88, '녹말', 'th-t mid b')}${tx(180, 104, '물에 잘 녹지 않음', 'th-s mid')}${tx(180, 118, '(엽록체에 잠시 저장)', 'th-s mid mute')}
         <path d="M218 54H248M242 48L249 54L242 60" class="th-ar"/>
         <path d="M296 12A8 8 0 1 0 296 28A6 6 0 1 1 296 12Z" fill="#F3E7B5" stroke="#B9A86A"/><rect x="322" y="30" width="10" height="50" rx="4" fill="#7FB069"/>${use('sugar', 300, 54, 2.2)}${tx(300, 88, '설탕', 'th-t mid b')}${tx(300, 104, '물에 잘 녹음', 'th-s mid')}${tx(300, 118, '(주로 밤에 체관으로)', 'th-s mid mute')}</svg>`;
     }
@@ -3336,7 +3351,7 @@ const TEXT = (() => {
     mainAria: { day: '낮 흐르게 하기 — 18시까지 (Space)', night: '밤 흐르게 하기 — 다음 날 아침 6시까지 (Space)', pause: '일시정지 (Space)', done: '하루 지남' },
     lensSeg: { leaf: '잎 세포', stem: '줄기 속' },
     lensHit: { leaf: '잎 — 누르면 잎 세포 확대 그림', stem: '줄기 — 누르면 줄기 속 확대 그림' },
-    coachDial: '해를 끌어 시각을 바꿔 보세요',
+    coachDial: '이 막대의 해를 끌어 시각을 바꿔 보세요',
     plantsHead: '식물 바꾸기',
     found: p => `${P(p).kind} · ${P(p).form}`, notFound: '저장: ?',
     panelEmpty: '기관을 눌러 보세요',
@@ -3350,21 +3365,21 @@ const TEXT = (() => {
     tally: { made: '포도당 만든 것', starch: '잎의 녹말', starchU: '덩이', resp: '잎 세포의 호흡', phloem: '체관 속 설탕', arrived: '도착', useLead: '도착한 설탕의 쓰임', use: u => `호흡 ${u.resp} · 생장 ${u.grow} · 저장 ${u.store}` },
     /* 상태 문장(일어난 일만) */
     say: {
-      morning: '아침 6시예요. 해가 뜨면 잎의 엽록체에서 광합성이 시작돼요. 다이얼을 오른쪽으로 움직여 낮 동안 잎에서 일어나는 일을 봐요.',
+      morning: '아침 6시예요. 해가 뜨면 잎의 엽록체에서 광합성이 시작돼요. 그림 아래 막대의 해를 오른쪽으로 끌어 낮 동안 잎에서 일어나는 일을 봐요.',
       produce: t => `${H(t)} · 잎의 엽록체에서 포도당 알갱이 3개가 생겼어요.`,
       resp: t => `${H(t)} · 포도당 1개가 잎 세포의 호흡에 쓰였어요. 포도당 2개가 남았어요.`,
-      starch: (t, n) => `${H(t)} · 남은 포도당 2개가 녹말로 바뀌어 뭉쳤어요. 잎의 녹말: ${n}덩이.`,
-      dusk: '해가 졌어요. 체관에는 아직 설탕이 없어요. 다이얼을 밤으로 넘겨 봐요.',
+      starch: (t, n) => `${H(t)} · 남은 포도당 2개가 엽록체에서 녹말로 바뀌어 뭉쳤어요. 잎의 녹말: ${n}덩이.`,
+      dusk: '해가 졌어요. 체관에는 아직 설탕이 없어요. 막대의 해를 밤으로 끌어 봐요.',
       release2: t => `${H(t)} · 녹말 덩이 1개가 설탕 2개로 바뀌었어요.`,
       release1: t => `${H(t)} · 녹말 덩이 1개가 풀려 설탕 1개가 되고, 나머지는 잎 세포의 호흡에 쓰였어요.`,
       moving: n => `설탕 ${n}개가 체관을 따라 이동하고 있어요.`,
       arrive: names => `${names.map((n, i) => `${i ? '' : '설탕 '}1개가 ${n}에`).join(', ')} 도착했어요. 기관을 눌러 쓰임을 골라요.`,
-      nextMorning: free => `다음 날 아침 6시예요. 잎의 녹말은 모두 설탕으로 바뀌어 떠났어요. ${free ? `도착한 설탕 6개 가운데 ${free}개의 쓰임을 아직 고르지 않았어요.` : '도착한 설탕 6개의 쓰임을 모두 골랐어요.'}`,
+      nextMorning: free => `다음 날 아침 6시예요. 잎에 저장했던 녹말이 모두 없어졌어요. 대부분 설탕으로 바뀌어 떠났고, 일부는 잎 세포의 호흡에 쓰였어요. ${free ? `도착한 설탕 6개 가운데 ${free}개의 쓰임을 아직 고르지 않았어요.` : '도착한 설탕 6개의 쓰임을 모두 골랐어요.'}`,
       plant: p => `${JOSA.ro(P(p).name)} 바꿨어요. 저장 기관이 어디에 있는지 찾아보세요.`,
       reset: '아침 6시로 돌아갔어요. 이 식물의 쓰임 선택도 비웠어요.',
       dayDone: '하루가 지났어요. ‘처음으로’를 누르면 아침 6시로 돌아가요.',
       noOrgan: p => `먼저 식물 그림에서 새싹·${P(p).root}·${P(p).pick} 가운데 하나를 눌러요.`,
-      none: o => `${o}에 도착한 설탕이 아직 없어요. 다이얼을 밤 쪽으로 움직여 설탕이 도착하기를 기다려요.`,
+      none: o => `${o}에 도착한 설탕이 아직 없어요. 막대의 해를 밤 쪽으로 끌어 설탕이 도착하기를 기다려요.`,
       allUsed: o => `${o}에 도착한 설탕은 모두 썼어요.`,
       useResp: o => `${o}의 세포가 설탕을 호흡에 써서 생명 활동에 필요한 에너지를 얻었어요.`,
       useGrow: o => `설탕이 ${o}의 몸을 이루는 성분이 되었어요. ${JOSA.iGa(o)} 조금 자랐어요.`,
@@ -3393,7 +3408,7 @@ const BOARD_TXT = {
   bgAria: '상황 고르기',
   names: { glucose: '포도당', starch: '녹말', sugar: '설탕', photo: '광합성', resp: '호흡', grow: '생장', store: '저장', energy: '에너지', phloem: '체관', day: '낮', night: '밤', arrow: '화살표' },
   name: k => (k.startsWith('p-') ? PLANT_TXT[k.slice(2)].name : BOARD_TXT.names[k] || k),
-  trayHead: '스티커 — 눌러서 붙이거나 판으로 끌어요', trayPlants: '식물 그림',
+  trayHead: '스티커 — 눌러서 붙이거나 판으로 끌어요', trayHeadTouch: '스티커 — 누르면 붙어요. 끌 때는 잠깐 누르고 있다가 끌어요', trayPlants: '식물 그림',
   coachTray: '스티커를 판으로 끌어 보세요. 누르면 빈 자리에 붙어요',
   tools: [
     { id: 'rotL', g: '↺', t: '왼쪽 돌리기', s: '↺', a: '화살표 왼쪽으로 45° 돌리기 ([)' },
@@ -3435,15 +3450,15 @@ const BOARD_TXT = {
 const QUESTIONS = [
   {
     id: 'q1', title: '포도당이 감자에 저장되기까지',
-    q: '감자 잎에서 광합성으로 만들어진 포도당이 땅속의 감자에 저장되기까지의 과정을, 양분의 이름이 바뀌는 순서와 지나가는 길이 드러나게 써 보자.',
+    q: '감자 잎에서 만들어진 포도당은 어떻게 땅속의 감자에 저장될까? 양분의 이름이 바뀌는 순서와 지나가는 길이 드러나게 써 보자.',
     hint: '<b>먼저</b> 간이 실험에서 시각 눈금을 18시에서 밤 쪽으로 한 칸씩 움직이며 잎 세포의 덩이와 줄기 바깥쪽 관 속 알갱이를 따라가 보세요. <br><b>그래도 어렵다면</b> ‘01 양분의 여행’에서 감자를 고르고, 감자(땅속줄기)를 눌러 저장하기를 해 본 뒤 상태 문장을 읽어 보세요.',
     model: '포도당은 잎에서 <mark>녹말로 바뀌어</mark> 잠시 저장된다. 주로 밤에 물에 잘 녹는 <mark>설탕으로 바뀌어 체관</mark>을 따라 땅속줄기로 이동하고, 감자에서 <mark>다시 녹말로 바뀌어</mark> 저장된다.',
   },
   {
-    id: 'q2', title: '녹말이 설탕으로 바뀌어 이동하는 까닭',
-    q: '잎에 저장된 녹말은 그대로 이동하지 않고 설탕으로 바뀐 뒤 체관을 따라 이동한다. 그 까닭을 녹말과 설탕이 물에 녹는 정도와 관련지어 설명해 보자.',
+    id: 'q2', title: '양분이 모습을 바꾸어 이동하는 까닭',
+    q: '간이 실험에서 녹말과 설탕을 물에 넣고 저으면 어떻게 다른가? 이 차이로, 잎에 저장된 양분이 저장된 모습 그대로 이동하지 않는 까닭을 설명해 보자.',
     hint: '<b>먼저</b> 간이 실험에서 가루 넣기와 저어 주기를 눌러 두 컵의 물이 어떻게 다른지 보세요. <br><b>그래도 어렵다면</b> 원리 카드 ‘포도당 · 녹말 · 설탕’을 읽고, ‘01 양분의 여행’의 줄기 속 관다발(확대 모형)에서 체관을 지나는 알갱이의 모양을 확인해 보세요.',
-    model: '녹말은 <mark>물에 잘 녹지 않아</mark> 그대로는 체관을 따라 이동하기 어렵기 때문이다. <mark>물에 잘 녹는 설탕</mark>으로 바뀌어야 체관을 따라 식물의 각 기관으로 운반될 수 있다.',
+    model: '녹말은 <mark>물에 잘 녹지 않지만</mark> 설탕은 물에 잘 녹는다. 녹말 그대로는 체관을 따라 이동하기 어려우므로, <mark>물에 잘 녹는 설탕</mark>으로 바뀌어 체관을 따라 각 기관으로 이동한다.',
   },
   {
     id: 'q3', title: '싹이 튼 양파가 작아지는 까닭',
@@ -3572,7 +3587,7 @@ function theoryHtml(ctx) {
     <p>감자(줄기)·고구마(뿌리)·옥수수(열매)는 운반된 설탕을 다시 녹말로 바꾸어 저장해요. 사탕수수(줄기)는 설탕으로, 양파(잎)·포도(열매)는 포도당으로 저장해요. 콩(씨)은 단백질, 깨(씨)는 지방처럼 다른 물질로 바뀌어 저장돼요.</p>
     <p class="link">식물 바꾸기에서 식물마다 저장하기를 해 보면 칸에 저장 기관과 형태가 적혀요.</p>
     <details class="more"><summary>더 알아보기</summary>
-      <p>낮에는 이동하지 않을까? — 낮에도 양분의 일부는 설탕으로 바뀌어 이동해요. 광합성이 활발한 낮에는 만들어지는 양분이 많아 남는 것이 녹말로 쌓이고, 광합성을 하지 않는 밤에 그 녹말이 설탕으로 바뀌어 이동해요. 이 실험실은 밤의 이동만 그린 모형이에요.</p>
+      <p>낮에는 이동하지 않을까? — 낮에도 양분의 일부는 설탕으로 바뀌어 이동해요. 낮에는 양분이 많이 만들어져 남는 것이 녹말로 쌓여요. 밤에는 그 녹말이 설탕으로 바뀌어 이동해요. 이 실험실은 밤의 이동만 그린 모형이에요.</p>
       <p>감자는 줄기, 고구마는 뿌리 — 감자는 땅속으로 뻗은 줄기의 끝이 굵어진 것이고, 고구마는 뿌리가 굵어진 것이에요. 둘 다 녹말을 저장해요.</p>
       <p>잎 없이 피는 벚꽃 — 벚나무는 지난해 잎에서 만든 양분을 줄기와 뿌리에 저장해 두었다가, 이른 봄에 꽃을 피우는 데 써요.</p>
       <p>콩나물이 빛 없이 자라는 까닭 — 콩나물은 콩(씨)에 저장되어 있던 양분을 써서 자라요.</p>
@@ -3590,6 +3605,7 @@ const HELP = {
     <li>양분은 주로 밤에 이동하지만 낮에도 조금 이동해요. 이 모형은 밤의 이동만 그렸어요.</li>
     <li>설탕이 어느 기관으로 가는지는 정해 두었어요(새싹 2 · 뿌리 2 · 저장 기관 2). 실제 식물에서는 자라는 정도와 때에 따라 달라요.</li>
     <li>식물의 몸은 잎·줄기·뿌리를 단순하게 그린 단면 모형이에요. 실제 생김새는 식물 바꾸기의 그림을 보세요. 줄기 속 확대 그림은 관다발 하나를 크게 그린 것이에요.</li>
+    <li>잎 세포에는 엽록체가 여러 개 있어요. 가운데 엽록체 하나를 크게 그려, 포도당이 만들어지고 녹말이 쌓이는 것을 보였어요.</li>
     <li>호흡은 모든 기관에서 늘 일어나요. 그림에는 호흡 표식으로만 나타냈어요.</li>
     <li>콩의 단백질, 깨의 지방처럼 다른 물질로 바뀌는 과정은 다루지 않았어요.</li>
     <li>02의 점검 줄은 붙인 스티커의 종류를 세어 줄 뿐, 모형이 맞는지 판정하지 않아요.</li></ul>`,
@@ -3619,7 +3635,7 @@ const WORKSHEET_KEY = [
    v1.2 직접 조작(지침 v10.15 §3.1.9): 다이얼의 해·달 손잡이 끌기(네이티브 range, setTick) · 기관 누르기(selectOrgan) ·
    세로 구도의 잎·줄기 누르기 = 확대 그림(setLens, 「잎 세포·줄기 속」 단추와 같음) · 02 쟁반 스티커 끌기(drag.js mode:'list', addSticker) ·
    판 위 스티커 끌기(직접 짠 끌기 그대로 + lostpointercapture·다시 그리기를 손 뗀 뒤로). */
-const APP_VERSION = '1.3';
+const APP_VERSION = '1.4';
 const APP_DATE = '2026-12-24';
 const { $, $$, store, esc } = SS;
 const M = Model;
@@ -3895,6 +3911,12 @@ function mainAction() {
 function selectOrgan(o) {
   if (!M.ORGANS.includes(o)) return;
   J.sel = o; drawScene(false); renderOrgan(); hitsAria(); saveJ();
+  requestAnimationFrame(showUses);
+}
+/* 휴대폰: 기관을 고르면 쓰임 단추가 화면 안에 들어오게 그만큼만 굴린다 */
+function showUses() {
+  const mn = $('main.app'), a = $('#orgUndo').getBoundingClientRect(), m = mn.getBoundingClientRect(), d = a.bottom - m.bottom + 10;
+  if (innerWidth <= 860 && a.height && d > 0) mn.scrollBy({ top: d, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
 }
 function setPlant(p) {
   if (!M.PLANT_IDS.includes(p) || p === J.plant) return;
@@ -4147,7 +4169,7 @@ function trayBtn(k) {
   return `<button type="button" class="tray-b${S.group === 'plant' ? ' tp-b' : ''}" data-k="${k}" aria-label="${esc(BOARD_TXT.name(k))} 스티커 붙이기"><svg viewBox="${vb}" aria-hidden="true" focusable="false">${Scenes.sticker(k, 1)}</svg></button>`;
 }
 function buildTray() {
-  $('#trayHead').textContent = BOARD_TXT.trayHead; $('#trayPHead').textContent = BOARD_TXT.trayPlants;
+  $('#trayHead').textContent = matchMedia('(pointer:coarse) and (max-width:860px)').matches ? BOARD_TXT.trayHeadTouch : BOARD_TXT.trayHead; $('#trayPHead').textContent = BOARD_TXT.trayPlants;
   $('#trayGrid').innerHTML = M.TRAY.map(trayBtn).join('');
   $('#trayPlants').innerHTML = M.TRAY_PLANTS.map(trayBtn).join('');
   $$('.tray-b').forEach(b => {
