@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="dark light">
-<meta name="version" content="1.4">
+<meta name="version" content="1.41">
 <meta name="description" content="잎에서 만들어진 포도당이 녹말로 저장되었다가 설탕으로 바뀌어 체관으로 이동하고, 각 기관에서 호흡·생장·저장에 쓰이는 과정을 모형으로 살펴보고 설명하는 가상실험실">
 <meta property="og:title" content="송쌤과학 가상실험실 | 광합성 산물의 저장과 이용">
 <meta property="og:description" content="양분의 여행 — 밤이 되면 잎의 녹말이 설탕으로 풀려 떠나요">
@@ -1240,7 +1240,7 @@ const SS = (() => {
       <h3>기록과 개인정보</h3><p>정보는 서버로 전송되지 않아요. 기본적으로 현재 브라우저 세션에서만 사용하며, ‘이 기기에서 이어하기’를 선택한 경우에만 이 기기에 저장됩니다. 테마 설정만 이 기기에 남아요.</p>
       <div class="dialog-actions start"><button class="btn" id="swapStudent">${icon('reset')}<span>학생 바꾸기</span></button><button class="btn ghost" id="wipeAll">${icon('trash')}<span>모든 데이터 초기화</span></button></div>
       <h3>출처와 제작</h3>${h.source}
-      <div class="brandblock">🧪 송쌤과학 (Song Ssaem Science)<br>ⓒ 2026 송세호 | 아주중학교<br>📺 YouTube: <a href="${CHANNELS.yt}" target="_blank" rel="noopener noreferrer" aria-label="송쌤과학 유튜브 채널 (새 창)">@songsamscience</a>&nbsp; 📷 Instagram: <a href="${CHANNELS.ig}" target="_blank" rel="noopener noreferrer" aria-label="송쌤과학 인스타그램 (새 창)">@songsamscience</a><br>⚠ 무단 복제·상업적 이용 금지</div>
+      <div class="brandblock">🧪 송쌤과학 (Song Ssaem Science)<br>ⓒ 2026 송세호<br>📺 YouTube: <a href="${CHANNELS.yt}" target="_blank" rel="noopener noreferrer" aria-label="송쌤과학 유튜브 채널 (새 창)">@songsamscience</a>&nbsp; 📷 Instagram: <a href="${CHANNELS.ig}" target="_blank" rel="noopener noreferrer" aria-label="송쌤과학 인스타그램 (새 창)">@songsamscience</a><br>⚠ 무단 복제·상업적 이용 금지</div>
       <p class="ver-line">v${CFG.version} · ${CFG.date}</p></div>`, {
       onOpen: () => {
         const hr = $('#helpReport'); if (hr) hr.onclick = () => openReport();
@@ -1793,7 +1793,7 @@ const Report = (() => {
   }
 
   /* ── 인쇄물 ── */
-  function pvFoot() { return `<footer class="pv-foot">🧪 송쌤과학 (Song Ssaem Science) · ⓒ 2026 송세호 | 아주중학교 · 📺 YouTube @songsamscience · 📷 Instagram @songsamscience · ⚠ 무단 복제·상업적 이용 금지<br>유튜브에서 더 보기: ${CHANNELS.yt}</footer>`; }
+  function pvFoot() { return `<footer class="pv-foot">🧪 송쌤과학 (Song Ssaem Science) · ⓒ 2026 송세호 · 📺 YouTube @songsamscience · 📷 Instagram @songsamscience · ⚠ 무단 복제·상업적 이용 금지<br>유튜브에서 더 보기: ${CHANNELS.yt}</footer>`; }
   const fig = (q, id) => { const s = q.figSvg(id); return s ? `<div class="pv-fig">${s}</div>` : ''; };
   function reportHtml(o) {
     const s = SS.student(), q = C.quest;
@@ -3635,8 +3635,8 @@ const WORKSHEET_KEY = [
    v1.2 직접 조작(지침 v10.15 §3.1.9): 다이얼의 해·달 손잡이 끌기(네이티브 range, setTick) · 기관 누르기(selectOrgan) ·
    세로 구도의 잎·줄기 누르기 = 확대 그림(setLens, 「잎 세포·줄기 속」 단추와 같음) · 02 쟁반 스티커 끌기(drag.js mode:'list', addSticker) ·
    판 위 스티커 끌기(직접 짠 끌기 그대로 + lostpointercapture·다시 그리기를 손 뗀 뒤로). */
-const APP_VERSION = '1.4';
-const APP_DATE = '2026-12-24';
+const APP_VERSION = '1.41';
+const APP_DATE = '2027-01-02';
 const { $, $$, store, esc } = SS;
 const M = Model;
 
